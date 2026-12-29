@@ -1,0 +1,58 @@
+{
+  "name": "Campus Club Signup",
+  "description": "A student club signup form used as the bundled BreakBot demo. Fields: full name, university email, age, phone, club track, short bio, and a rules checkbox. The demo app is intentionally loose so the live checker can find real gaps.",
+  "targetPath": "/demo",
+  "fields": [
+    {
+      "name": "fullName",
+      "label": "Full name",
+      "type": "text",
+      "required": true,
+      "minLength": 2,
+      "maxLength": 80
+    },
+    {
+      "name": "email",
+      "label": "University email",
+      "type": "email",
+      "required": true,
+      "maxLength": 120
+    },
+    {
+      "name": "age",
+      "label": "Age",
+      "type": "number",
+      "required": true,
+      "min": 16,
+      "max": 80
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "type": "tel",
+      "required": false,
+      "minLength": 8,
+      "maxLength": 15
+    },
+    {
+      "name": "track",
+      "label": "Club track",
+      "type": "select",
+      "required": true,
+      "options": ["Robotics", "Web", "Design", "Outreach"]
+    },
+    {
+      "name": "bio",
+      "label": "Short bio",
+      "type": "textarea",
+      "required": false,
+      "maxLength": 240
+    },
+    {
+      "name": "agree",
+      "label": "I agree to the club rules",
+      "type": "checkbox",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "projects": [
+    {
+      "name": "Campus Club Signup",
+      "description": "Seeded demo project for the bundled signup form. Run a fresh analysis from the home screen, or open the saved report below.",
+      "useDemoSpec": true,
+      "targetPath": "/demo"
+    },
+    {
+      "name": "Lab Equipment Booking",
+      "description": "A booking form for campus lab slots. Fields include student id, date, slot, and purpose. No live URL — checklist and Playwright tests only.",
+      "fields": [
+        { "name": "studentId", "label": "Student ID", "type": "text", "required": true, "minLength": 6, "maxLength": 12 },
+        { "name": "bookingDate", "label": "Date", "type": "date", "required": true },
+        { "name": "slot", "label": "Time slot", "type": "select", "required": true, "options": ["09:00", "11:00", "14:00", "16:00"] },
+        { "name": "purpose", "label": "Purpose", "type": "textarea", "required": true, "maxLength": 200 },
+        { "name": "hours", "label": "Hours requested", "type": "number", "required": true, "min": 1, "max": 4 }
+      ]
+    }
+  ]
+}
