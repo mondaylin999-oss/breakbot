@@ -8,6 +8,7 @@
     "dev": "node server/index.js",
     "dev:client": "vite --config client/vite.config.ts",
     "build": "vite build --config client/vite.config.ts",
+    "build:pages": "node scripts/build-pages.js",
     "start": "node scripts/start.js",
     "seed": "node server/seed.js --reset"
   },

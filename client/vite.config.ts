@@ -4,12 +4,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const clientDir = path.dirname(fileURLToPath(import.meta.url));
+const pages = process.env.BREAKBOT_PAGES === "1";
 
 export default defineConfig({
   plugins: [react()],
   root: clientDir,
+  base: pages ? "./" : "/",
   build: {
-    outDir: path.join(clientDir, "dist"),
+    outDir: pages ? path.join(clientDir, "dist-pages") : path.join(clientDir, "dist"),
     emptyOutDir: true,
   },
   server: {

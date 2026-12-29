@@ -65,6 +65,14 @@ const emptyField = (): Field => ({
   required: true,
 });
 
+const PIPELINE = [
+  "Understand inputs",
+  "Generate edge cases",
+  "Create tests",
+  "Run safe checks",
+  "Summarize",
+];
+
 function truncate(value: string, max = 72) {
   return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }
@@ -77,6 +85,19 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Request failed");
   return data as T;
+}
+
+function BrandMark() {
+  return (
+    <svg className="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="3" y="3" width="42" height="42" rx="14" fill="currentColor" opacity="0.14" />
+      <path
+        d="M16 14h11.2c4.4 0 7.3 2.5 7.3 6.2 0 2.4-1.3 4.3-3.4 5.3 2.7.9 4.4 3.1 4.4 6 0 4.2-3.3 6.9-8.1 6.9H16V14zm6.1 9.4h4.4c1.8 0 2.9-1 2.9-2.5s-1.1-2.4-2.9-2.4h-4.4v4.9zm0 10.3h5.1c2 0 3.2-1.1 3.2-2.7s-1.2-2.7-3.2-2.7h-5.1v5.4z"
+        fill="currentColor"
+      />
+      <path d="M33.5 12.5 38 17l-4.5 4.5" fill="none" stroke="#fb7185" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 export default function App() {
@@ -177,12 +198,15 @@ export default function App() {
   return (
     <div className="shell">
       <header className="top">
-        <div>
-          <p className="eyebrow">BuildAndBreak India · Agentic AI</p>
-          <h1>BreakBot</h1>
-          <p className="lede">
-            An agent that reads your form, invents edge cases, writes tests, and ranks what breaks.
-          </p>
+        <div className="brand">
+          <BrandMark />
+          <div>
+            <p className="eyebrow">BuildAndBreak India · Agentic AI</p>
+            <h1>BreakBot</h1>
+            <p className="lede">
+              An agent that reads your form, invents edge cases, writes tests, and ranks what breaks.
+            </p>
+          </div>
         </div>
         <div className="top-meta">
           <span className="pill">{health?.llm.provider === "rule-based" ? "Offline rule-based agent" : `LLM: ${health?.llm.provider}`}</span>
@@ -194,13 +218,27 @@ export default function App() {
         </div>
       </header>
 
+      {view === "home" && (
+        <ol className="pipeline" aria-label="Agent pipeline">
+          {PIPELINE.map((step, index) => (
+            <li key={step}>
+              <span>{index + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
+      )}
+
       {error && <div className="banner error">{error}</div>}
 
       {view === "home" && (
         <form className="grid" onSubmit={onAnalyze}>
           <section className="card">
             <div className="card-head">
-              <h2>1. Describe the project</h2>
+              <div>
+                <p className="step-kicker">Step 1</p>
+                <h2>Describe the project</h2>
+              </div>
               <button type="button" className="ghost" onClick={loadDemo}>Load bundled demo</button>
             </div>
             <label>
@@ -235,32 +273,44 @@ export default function App() {
 
           <section className="card">
             <div className="card-head">
-              <h2>2. Form fields</h2>
+              <div>
+                <p className="step-kicker">Step 2</p>
+                <h2>Form fields</h2>
+              </div>
               <button type="button" className="ghost" onClick={() => setFields((prev) => [...prev, emptyField()])}>
                 Add field
               </button>
             </div>
             {fields.length === 0 && (
-              <p className="hint">Leave this empty to let the agent infer fields from the description, or load the demo spec.</p>
+              <p className="empty-state">Leave this empty to let the agent infer fields from the description, or load the demo spec.</p>
             )}
             <div className="fields">
               {fields.map((field, index) => (
                 <div className="field-row" key={index}>
-                  <input
-                    placeholder="name"
-                    value={field.name}
-                    onChange={(e) => updateField(index, { name: e.target.value })}
-                  />
-                  <input
-                    placeholder="Label"
-                    value={field.label}
-                    onChange={(e) => updateField(index, { label: e.target.value })}
-                  />
-                  <select value={field.type} onChange={(e) => updateField(index, { type: e.target.value })}>
-                    {["text", "email", "password", "number", "tel", "date", "url", "textarea", "select", "checkbox"].map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
+                  <label className="compact">
+                    Name
+                    <input
+                      placeholder="name"
+                      value={field.name}
+                      onChange={(e) => updateField(index, { name: e.target.value })}
+                    />
+                  </label>
+                  <label className="compact">
+                    Label
+                    <input
+                      placeholder="Label"
+                      value={field.label}
+                      onChange={(e) => updateField(index, { label: e.target.value })}
+                    />
+                  </label>
+                  <label className="compact">
+                    Type
+                    <select value={field.type} onChange={(e) => updateField(index, { type: e.target.value })}>
+                      {["text", "email", "password", "number", "tel", "date", "url", "textarea", "select", "checkbox"].map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                  </label>
                   <label className="check tight">
                     <input
                       type="checkbox"
@@ -269,7 +319,7 @@ export default function App() {
                     />
                     Required
                   </label>
-                  <button type="button" className="ghost" onClick={() => setFields((prev) => prev.filter((_, i) => i !== index))}>
+                  <button type="button" className="ghost danger" onClick={() => setFields((prev) => prev.filter((_, i) => i !== index))}>
                     Remove
                   </button>
                 </div>
@@ -283,15 +333,24 @@ export default function App() {
       )}
 
       {view === "history" && (
-        <section className="card">
-          <h2>Past reports</h2>
+        <section className="card history-card">
+          <div className="card-head">
+            <div>
+              <p className="step-kicker">Saved work</p>
+              <h2>Past reports</h2>
+            </div>
+          </div>
           <p className="hint">{projects.length} seeded or saved projects. Open a report to download tests again.</p>
+          {history.length === 0 && <p className="empty-state">No reports yet. Run BreakBot to create the first one.</p>}
           <div className="history">
             {history.map((item) => (
               <button key={item.id} className="history-item" onClick={() => openReport(item.id)}>
-                <strong>{item.projectName}</strong>
+                <div className="history-top">
+                  <strong>{item.projectName}</strong>
+                  <span className="mode-pill">{item.mode}</span>
+                </div>
                 <span>{item.summary?.headline}</span>
-                <em>{new Date(item.createdAt).toLocaleString()} · {item.mode}</em>
+                <em>{new Date(item.createdAt).toLocaleString()}</em>
               </button>
             ))}
           </div>
@@ -300,9 +359,12 @@ export default function App() {
 
       {view === "report" && report && (
         <div className="report">
-          <section className="card">
+          <section className="card report-hero">
             <div className="card-head">
-              <h2>Break report</h2>
+              <div>
+                <p className="step-kicker">Results</p>
+                <h2>Break report</h2>
+              </div>
               <div className="actions">
                 <a className="ghost" href={`/api/reports/${report.id}/playwright`}>Download Playwright</a>
                 <a className="ghost" href={`/api/reports/${report.id}/checklist`}>Download checklist</a>
@@ -343,7 +405,7 @@ export default function App() {
               {report.findings.map((finding) => (
                 <article key={finding.id} className={`finding ${finding.severity}`}>
                   <header>
-                    <span>{finding.severity}</span>
+                    <span className={`sev ${finding.severity}`}>{finding.severity}</span>
                     <h3>{finding.title}</h3>
                   </header>
                   <p>{finding.detail}</p>
@@ -368,7 +430,7 @@ export default function App() {
                 <tbody>
                   {report.cases.map((c) => (
                     <tr key={c.id}>
-                      <td>{c.severity}</td>
+                      <td><span className={`sev ${c.severity}`}>{c.severity}</span></td>
                       <td>{c.title}</td>
                       <td><code title={String(c.value)}>{truncate(String(c.value))}</code></td>
                       <td>{c.intent}</td>
